@@ -11,6 +11,24 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_TEXT_LENGTH = 280;
 const MAX_ITEMS = 1000;
 
+// Champ facultatif « events » : jours de fête ajoutés ou corrigés en ligne,
+// mêmes règles que validateRemoteEvents (src/events/calendar.ts, v2.0.5).
+// L'app ignore un événement invalide sans rien dire : ici, on le refuse.
+const DECORS = ['fireworks', 'snow', 'sparkle', 'hearts', 'confetti', 'lanterns', 'notes', 'leaves', 'petals', 'clovers', 'dove', 'halloween', 'calm'];
+// Fêtes intégrées à l'app, qu'on peut retirer avec { "id": "…", "off": true } (à tenir à jour avec calendar.ts).
+const BUILTIN_EVENTS = [
+  'newYear', 'epiphany', 'lunarNewYear', 'chandeleur', 'valentine', 'carnival', 'leapDay', 'stPatrick', 'happiness', 'aprilFool',
+  'easter', 'earthDay', 'mayDay', 'bees', 'mothersDay', 'argentinaDay', 'musicDay', 'fathersDay', 'luxembourgDay', 'quebecDay',
+  'canadaDay', 'independenceDay', 'bastilleDay', 'belgianDay', 'friendship', 'swissDay', 'catDay', 'perseids', 'mexicoDay', 'peace',
+  'coffee', 'germanUnity', 'spainDay', 'thanksgiving', 'austriaDay', 'diwali', 'halloween', 'muertos', 'kindness', 'stNicholas',
+  'lyonLights', 'christmas', 'newYearsEve', 'anniversary',
+];
+const EVENT_ID = /^[a-zA-Z0-9-]{1,40}$/;
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+const REGION = /^[A-Z]{2}$/;
+const MAX_EVENTS = 200;
+const MAX_TITLE = 60;
+
 const errors = [];
 let data;
 try {
@@ -43,8 +61,37 @@ const seen = new Set();
   if (it?.from && it?.until && it.from > it.until) errors.push(`${where} : « from » est après « until »`);
 });
 
+if (data.events !== undefined) {
+  if (!Array.isArray(data.events)) errors.push('« events » doit être une liste');
+  else if (data.events.length > MAX_EVENTS) errors.push(`${data.events.length} événements : ${MAX_EVENTS} au maximum (l'app ignore la suite)`);
+  else {
+    const seenEvents = new Set();
+    data.events.forEach((ev, i) => {
+      const where = `événement ${i + 1}${ev?.id ? ` (${ev.id})` : ''}`;
+      if (typeof ev?.id !== 'string' || !EVENT_ID.test(ev.id)) return errors.push(`${where} : id manquant ou invalide (lettres, chiffres et tirets, 40 caractères au plus)`);
+      if (seenEvents.has(ev.id)) errors.push(`${where} : id en double`);
+      seenEvents.add(ev.id);
+      if (ev.off === true) {
+        if (!BUILTIN_EVENTS.includes(ev.id)) errors.push(`${where} : « off » ne retire qu'une fête intégrée (${BUILTIN_EVENTS.join(', ')})`);
+        return;
+      }
+      if (typeof ev.date !== 'string' || !DAY.test(ev.date)) errors.push(`${where} : « date » doit être au format AAAA-MM-JJ`);
+      if (!DECORS.includes(ev.decor)) errors.push(`${where} : décor inconnu « ${ev.decor} » (attendu : ${DECORS.join(', ')})`);
+      for (const l of LANGS) {
+        const t = ev.title?.[l];
+        if (typeof t !== 'string' || !t.trim()) errors.push(`${where} : titre « ${l} » manquant`);
+        else if (t.length > MAX_TITLE) errors.push(`${where} : titre « ${l} » trop long (${t.length} caractères, ${MAX_TITLE} au maximum)`);
+      }
+      if (ev.colors !== undefined && !(Array.isArray(ev.colors) && ev.colors.length <= 6 && ev.colors.every((c) => typeof c === 'string' && COLOR.test(c))))
+        errors.push(`${where} : « colors » doit être une liste de 6 couleurs au plus, au format #RRGGBB`);
+      if (ev.regions !== undefined && !(Array.isArray(ev.regions) && ev.regions.every((r) => typeof r === 'string' && REGION.test(r))))
+        errors.push(`${where} : « regions » doit être une liste de codes pays en majuscules (FR, BE…)`);
+    });
+  }
+}
+
 if (errors.length) {
   console.error(`❌ ${errors.length} problème(s) :\n- ${errors.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`✅ contenus.json valide : ${data.items.length} contenus.`);
+console.log(`✅ contenus.json valide : ${data.items.length} contenus${data.events?.length ? `, ${data.events.length} événements` : ''}.`);

@@ -34,6 +34,29 @@ Dans [`contenus.json`](contenus.json), ajoute un élément à la liste `items` :
 
 Un élément invalide est ignoré par l'app (les autres restent utilisés) ; un fichier illisible est ignoré en entier et l'app garde la version précédente.
 
+## Jours de fête (champ facultatif `events`, app 2.0.5)
+
+Pour ajouter une fête un jour donné, ou corriger une date (fêtes lunaires comme Diwali), sans nouvelle version de l'app. Le décor ne s'affiche que ce jour-là :
+
+```json
+"events": [
+  { "id": "fete-quartier", "date": "2027-06-12", "decor": "confetti", "regions": ["FR"], "colors": ["#FF8C42", "#FFD166"],
+    "title": { "fr": "Fête du quartier", "en": "Neighbourhood party", "es": "Fiesta del barrio", "de": "Nachbarschaftsfest" } },
+  { "id": "diwali", "off": true }
+]
+```
+
+- `decor` : `fireworks`, `snow`, `sparkle`, `hearts`, `confetti`, `lanterns`, `notes`, `leaves`, `petals`, `clovers`, `dove`, `halloween`, `calm`.
+- `regions` (codes pays en majuscules) et `colors` (6 au plus, `#RRGGBB`) sont facultatifs ; titre de 60 caractères au plus dans les 4 langues.
+- `{ "id": "…", "off": true }` retire une fête intégrée à l'app (liste dans `valider.mjs`).
+
+## Pages qui rouvrent l'app
+
+- [`merci.html`](merci.html) (v2.0.4) : remerciement pour une graine offerte, ouvre `bonnenouvelle://merci?c=CODE`.
+- [`graine.html`](graine.html) (v2.0.5) : échange de graines de la Florapédie, ouvre `bonnenouvelle://graine?c=CODE`.
+
+Copies de travail dans le dépôt de l'app (`web/`) : modifier les deux ensemble.
+
 ## Vérifier avant de publier
 
 ```bash
