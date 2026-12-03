@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 const CATEGORIES = ['motivation', 'humour', 'bien-etre', 'developpement', 'curiosite', 'defi', 'planete', 'monde', 'sagesse'];
 const TYPES = ['quote', 'fact', 'challenge', 'actu'];
 const LANGS = ['fr', 'en', 'es', 'de'];
+// Facultatives (app 2.0.7) : sans elles, l'app traduit depuis l'anglais sur le téléphone.
+// Présentes mais vides ou trop longues, l'app les ignore : ici, on les refuse.
+const OPTIONAL_LANGS = ['it', 'pt'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // Au-delà, l'app ignore le contenu (texte) ou la fin du fichier (nombre).
 const MAX_TEXT_LENGTH = 280;
@@ -55,6 +58,12 @@ const seen = new Set();
     else if (it.text[l].trim().length > MAX_TEXT_LENGTH)
       errors.push(`${where} : texte « ${l} » trop long (${it.text[l].trim().length} caractères, ${MAX_TEXT_LENGTH} au maximum)`);
   }
+  for (const l of OPTIONAL_LANGS) {
+    const t = it?.text?.[l];
+    if (t === undefined) continue;
+    if (typeof t !== 'string' || !t.trim()) errors.push(`${where} : texte « ${l} » vide (facultatif : retirer la clé plutôt)`);
+    else if (t.trim().length > MAX_TEXT_LENGTH) errors.push(`${where} : texte « ${l} » trop long (${t.trim().length} caractères, ${MAX_TEXT_LENGTH} au maximum)`);
+  }
   for (const k of ['from', 'until']) {
     if (it?.[k] !== undefined && !(typeof it[k] === 'string' && DAY.test(it[k]))) errors.push(`${where} : « ${k} » doit être au format AAAA-MM-JJ`);
   }
@@ -80,6 +89,12 @@ if (data.events !== undefined) {
       for (const l of LANGS) {
         const t = ev.title?.[l];
         if (typeof t !== 'string' || !t.trim()) errors.push(`${where} : titre « ${l} » manquant`);
+        else if (t.length > MAX_TITLE) errors.push(`${where} : titre « ${l} » trop long (${t.length} caractères, ${MAX_TITLE} au maximum)`);
+      }
+      for (const l of OPTIONAL_LANGS) {
+        const t = ev.title?.[l];
+        if (t === undefined) continue;
+        if (typeof t !== 'string' || !t.trim()) errors.push(`${where} : titre « ${l} » vide (facultatif : retirer la clé plutôt)`);
         else if (t.length > MAX_TITLE) errors.push(`${where} : titre « ${l} » trop long (${t.length} caractères, ${MAX_TITLE} au maximum)`);
       }
       if (ev.colors !== undefined && !(Array.isArray(ev.colors) && ev.colors.length <= 6 && ev.colors.every((c) => typeof c === 'string' && COLOR.test(c))))

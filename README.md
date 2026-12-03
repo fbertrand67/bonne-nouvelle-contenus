@@ -29,7 +29,7 @@ Dans [`contenus.json`](contenus.json), ajoute un élément à la liste `items` :
 | `id` | Unique, commence par `r-`. Ne réutilise jamais l'id d'un contenu supprimé. |
 | `category` | `motivation`, `humour`, `bien-etre`, `developpement`, `curiosite`, `defi`, `planete` ou `monde` |
 | `type` | `quote` (citation), `fact` (le saviez-vous ?), `challenge` (défi) ou `actu` |
-| `text` | Les 4 langues sont obligatoires : `fr`, `en`, `es`, `de`. |
+| `text` | Les 4 langues `fr`, `en`, `es`, `de` sont obligatoires ; `it` et `pt` sont facultatives (app 2.0.7 : sans elles, l'app traduit depuis l'anglais sur le téléphone). |
 | `from` / `until` | Facultatifs, format `AAAA-MM-JJ`, bornes incluses : le contenu n'est proposé que pendant cette période (Noël, fête des mères…). |
 
 Un élément invalide est ignoré par l'app (les autres restent utilisés) ; un fichier illisible est ignoré en entier et l'app garde la version précédente.
@@ -47,7 +47,7 @@ Pour ajouter une fête un jour donné, ou corriger une date (fêtes lunaires com
 ```
 
 - `decor` : `fireworks`, `snow`, `sparkle`, `hearts`, `confetti`, `lanterns`, `notes`, `leaves`, `petals`, `clovers`, `dove`, `halloween`, `calm`.
-- `regions` (codes pays en majuscules) et `colors` (6 au plus, `#RRGGBB`) sont facultatifs ; titre de 60 caractères au plus dans les 4 langues.
+- `regions` (codes pays en majuscules) et `colors` (6 au plus, `#RRGGBB`) sont facultatifs ; titre de 60 caractères au plus dans les 4 langues obligatoires (`it` et `pt` facultatifs).
 - `{ "id": "…", "off": true }` retire une fête intégrée à l'app (liste dans `valider.mjs`).
 
 ## Pages qui rouvrent l'app
