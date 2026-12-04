@@ -19,7 +19,9 @@ Dans [`contenus.json`](contenus.json), ajoute un élément à la liste `items` :
     "fr": "Texte en français",
     "en": "English text",
     "es": "Texto en español",
-    "de": "Deutscher Text"
+    "de": "Deutscher Text",
+    "it": "Testo in italiano",
+    "pt": "Texto em português"
   }
 }
 ```
@@ -29,7 +31,7 @@ Dans [`contenus.json`](contenus.json), ajoute un élément à la liste `items` :
 | `id` | Unique, commence par `r-`. Ne réutilise jamais l'id d'un contenu supprimé. |
 | `category` | `motivation`, `humour`, `bien-etre`, `developpement`, `curiosite`, `defi`, `planete` ou `monde` |
 | `type` | `quote` (citation), `fact` (le saviez-vous ?), `challenge` (défi) ou `actu` |
-| `text` | Les 4 langues `fr`, `en`, `es`, `de` sont obligatoires ; `it` et `pt` sont facultatives (app 2.0.7 : sans elles, l'app traduit depuis l'anglais sur le téléphone). |
+| `text` | Les 4 langues `fr`, `en`, `es`, `de` sont obligatoires ; `it` (italien, tutoiement) et `pt` (portugais du Brésil, « você ») sont facultatives (app 2.0.7 : sans elles, l'app traduit depuis l'anglais sur le téléphone, moins bien). Tous les contenus actuels les ont : en ajouter un nouveau, c'est fournir les 6 langues. |
 | `from` / `until` | Facultatifs, format `AAAA-MM-JJ`, bornes incluses : le contenu n'est proposé que pendant cette période (Noël, fête des mères…). |
 
 Un élément invalide est ignoré par l'app (les autres restent utilisés) ; un fichier illisible est ignoré en entier et l'app garde la version précédente.
